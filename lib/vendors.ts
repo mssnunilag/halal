@@ -240,11 +240,11 @@ export function validateVendor(value: unknown, index: number): ValidationError[]
   }
 
   if (!Array.isArray(v.dishes) || v.dishes.length === 0) {
-    at("dishes", "list at least one dish", id);
+    at("dishes", 'use a list with at least one dish, for example ["Rice", "Beans"]', id);
   }
 
   if (typeof v.hours !== "object" || v.hours === null) {
-    at("hours", "must be an object with all seven days", id);
+    at("hours", 'include all seven days from "sunday" to "saturday"; use null for closed days', id);
   } else {
     const hours = v.hours as Record<string, unknown>;
     for (const day of WEEKDAYS) {
@@ -255,15 +255,15 @@ export function validateVendor(value: unknown, index: number): ValidationError[]
       const entry = hours[day];
       if (entry === null) continue;
       if (typeof entry !== "object") {
-        at(`hours.${day}`, "must be null or { open, close }", id);
+        at(`hours.${day}`, 'use null if closed or an object like { "open": "08:00", "close": "21:30" }', id);
         continue;
       }
       const { open, close } = entry as Record<string, unknown>;
       if (typeof open !== "string" || parseClock(open) === null) {
-        at(`hours.${day}.open`, 'must look like "08:00"', id);
+        at(`hours.${day}.open`, 'use a 24-hour time with two digits for the hour, for example "08:00"', id);
       }
       if (typeof close !== "string" || parseClock(close) === null) {
-        at(`hours.${day}.close`, 'must look like "21:30"', id);
+        at(`hours.${day}.close`, 'use a 24-hour time with two digits for the hour, for example "21:30"', id);
       }
     }
   }
@@ -274,12 +274,12 @@ export function validateVendor(value: unknown, index: number): ValidationError[]
 /** Validate the whole file, including cross-entry rules. */
 export function validateVendorFile(value: unknown): ValidationError[] {
   if (typeof value !== "object" || value === null) {
-    return [{ vendorId: "", field: "", message: "file is not an object" }];
+    return [{ vendorId: "", field: "", message: 'start with a JSON object like { "vendors": [] }' }];
   }
 
   const vendors = (value as Record<string, unknown>).vendors;
   if (!Array.isArray(vendors)) {
-    return [{ vendorId: "", field: "vendors", message: "must be an array" }];
+    return [{ vendorId: "", field: "vendors", message: 'put the list of entries inside an object like { "vendors": [] }' }];
   }
 
   const errors = vendors.flatMap((vendor, index) => validateVendor(vendor, index));

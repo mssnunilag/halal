@@ -36,6 +36,20 @@ describe("validateVendorFile", () => {
     expect(validateVendorFile([])[0].field).toBe("vendors");
   });
 
+  it("shows the wrapper when the file is a bare list of vendors", () => {
+    const [error] = validateVendorFile(vendors);
+    expect(error.message).toContain('{ "vendors": [] }');
+  });
+
+  it("shows how to write a dish list and a day of opening hours", () => {
+    const entry = { ...vendors[0], dishes: "Rice", hours: { ...vendors[0].hours, monday: "8am-9pm" } };
+    const errors = validateVendorFile({ vendors: [entry] });
+    const message = (field: string) => errors.find((error) => error.field === field)?.message;
+    expect(message("dishes")).toContain('["Rice", "Beans"]');
+    expect(message("hours.monday")).toContain('{ "open": "08:00", "close": "21:30" }');
+    expect(message("hours.monday")).toContain("null");
+  });
+
   it("catches a duplicate id", () => {
     const entry = vendors[0];
     const errors = validateVendorFile({ vendors: [entry, entry] });
@@ -74,7 +88,9 @@ describe("validateVendorFile", () => {
         { ...vendors[0], hours: { ...vendors[0].hours, monday: { open: "8am", close: "21:00" } } },
       ],
     });
-    expect(errors.some((e) => e.field === "hours.monday.open")).toBe(true);
+    const error = errors.find((e) => e.field === "hours.monday.open");
+    expect(error?.message).toContain("24-hour");
+    expect(error?.message).toContain('"08:00"');
   });
 
   it("reports every problem at once, not just the first", () => {

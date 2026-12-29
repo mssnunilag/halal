@@ -39,8 +39,8 @@ if (errors.length === 0) {
 
 console.error(`FAIL  ${errors.length} problem${errors.length === 1 ? "" : "s"} in data/vendors.json:\n`);
 for (const error of errors) {
-  const field = error.field ? `.${error.field}` : "";
-  console.error(`  ${error.vendorId}${field}: ${error.message}`);
+  const location = [error.vendorId, error.field].filter(Boolean).join(".") || "data/vendors.json";
+  console.error(`  ${location}: ${error.message}`);
 }
 console.error(`\n  See CONTRIBUTING.md for what each field means.`);
 process.exit(1);
